@@ -8,7 +8,7 @@ A lightweight Python application using Streamlit for its UI and a Python process
 
 - Python
 - Streamlit
-- One compatible LLM API or local model
+- One compatible LLM API or local model (Give option to add your own api key too)
 - Pydantic (optional, for structured validation)
 - JSON and text files for persistence
 
