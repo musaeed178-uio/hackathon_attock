@@ -47,3 +47,37 @@ Build a working AI-assisted system that reads unstructured messages and produces
 Every implementation decision must be explainable to hackathon judges.
 
 Do not claim functionality that has not been implemented and tested.
+
+## Integration Handoff — 2026-12-04
+
+### What was merged and changed
+
+- Merged remote `backend` (`e707da2`) into `main`, then remote `frontend` (`6e60949`). Both merges completed without conflicts.
+- Kept the backend public interfaces, planner, validator, incremental updater, persistence, and test suite intact.
+- Polished the existing Streamlit app with a consistent navy/slate theme, readable metric cards and tables, clearer spacing, and responsive narrow-screen padding.
+- Updated trace rendering to show token counts only when provider usage was reported. The backend's `usage_source="not_reported"` zero placeholders now appear as “Not reported”.
+- The frontend continues to call `run_initial(messages_path)` and `process_update(new_messages, state)` and does not duplicate backend calculations.
+
+### Run commands
+
+```powershell
+pip install -r requirements.txt
+streamlit run app.py
+python -m unittest discover -s engine -t . -v
+```
+
+Set `OPENAI_API_KEY` (or `LLM_API_KEY`) in the local environment or `.env` before expecting live language extraction. Do not commit credentials.
+
+### Verification performed
+
+- Python compilation: all 11 Python files compiled successfully.
+- Backend tests: all 19 existing tests passed, including provider-reported token capture, conflict handling, invalid proposal rejection, and incremental update preservation.
+- Streamlit: server started on port 8765 and `/_stcore/health` returned `ok`.
+- Streamlit `AppTest`: initial page and sample-file action produced no UI exceptions; six planning area sections rendered. A queued update was processed, the queue cleared, and no UI exception occurred.
+- After the initial run, both plan and trace download controls were enabled; the UI serialized the backend state for download.
+
+### Known limits and unfinished work
+
+- `data/messages.txt` is currently empty (0 bytes), so the initial run had no messages to extract or plan from. Add the supplied sample pack there before the demo; do not invent sample facts.
+- No model credential was configured during verification. The temporary update was safely rejected with the backend's model-unavailable status, and no model calls or token counts were fabricated. A live extraction and populated AI trace still need a configured provider and non-empty messages.
+- The generated state/plan/trace files under `output/` are ignored by Git and are created by the backend when messages are processed.
