@@ -43,6 +43,79 @@ import streamlit as st
 # Page config must be the first Streamlit command in the script.
 st.set_page_config(page_title="Flood Relief Command Center", layout="wide")
 
+# A small theme layer keeps the existing Streamlit interface readable and
+# consistent without changing its components or backend behavior.
+st.markdown(
+    """
+    <style>
+    :root { color-scheme: dark; }
+    .stApp {
+        background: #0b1220;
+        color: #e7edf5;
+    }
+    [data-testid="stAppViewContainer"] { background: #0b1220; }
+    [data-testid="stHeader"] { background: rgba(11, 18, 32, 0.92); }
+    [data-testid="stSidebar"] {
+        background: #111c2c;
+        border-right: 1px solid #26364a;
+    }
+    .main .block-container {
+        max-width: 1480px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+    h1, h2, h3 { color: #f1f5f9; letter-spacing: -0.02em; }
+    h1 { font-weight: 700; }
+    h2 { margin-top: 1.7rem; }
+    [data-testid="stCaptionContainer"] { color: #9baec2; }
+    [data-testid="stMetric"] {
+        background: #121f30;
+        border: 1px solid #26384e;
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+    }
+    [data-testid="stMetricLabel"] { color: #a8bacd; }
+    [data-testid="stMetricValue"] { color: #edf4fb; }
+    [data-testid="stExpander"] details {
+        background: #101b2b;
+        border: 1px solid #26384e;
+        border-radius: 9px;
+    }
+    [data-testid="stDataFrame"] {
+        border: 1px solid #26384e;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    [data-testid="stAlert"] { border-radius: 8px; }
+    .stButton > button, [data-testid="stDownloadButton"] button {
+        border: 1px solid #344a62;
+        border-radius: 7px;
+        min-height: 2.6rem;
+        font-weight: 600;
+    }
+    .stButton > button[kind="primary"] {
+        background: #167d83;
+        border-color: #24949a;
+        color: #f4ffff;
+    }
+    .stButton > button:hover, [data-testid="stDownloadButton"] button:hover {
+        border-color: #4daeb1;
+        color: #f4ffff;
+    }
+    input, textarea, [data-baseweb="select"] > div {
+        background-color: #101b2b !important;
+        border-color: #34465b !important;
+    }
+    hr { border-color: #26364a; }
+    a { color: #67d3d0 !important; }
+    @media (max-width: 700px) {
+        .main .block-container { padding: 1.2rem 1rem 2rem; }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # ---------------------------------------------------------------------------
 # Backend integration (defensive - see module docstring)
 # ---------------------------------------------------------------------------
@@ -341,6 +414,11 @@ def trace_summary(state):
     reported = 0
     for entry in trace:
         if not isinstance(entry, dict):
+            continue
+        # The backend uses zero placeholders in the trace schema when a
+        # provider omits usage. The usage_source flag distinguishes that case
+        # from a genuine provider-reported zero.
+        if entry.get("usage_source") == "not_reported":
             continue
         value = entry.get("total_tokens")
         if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -651,6 +729,14 @@ def render_messages(state):
             st.rerun()
 
 
+def trace_token_value(entry, key):
+    """Show missing provider usage as unknown, never as a zero count."""
+    if entry.get("usage_source") == "not_reported":
+        return "Not reported"
+    value = entry.get(key)
+    return value if value is not None else "—"
+
+
 def render_trace(state):
     """Section 4 - AI Execution Trace (FRONTEND.md)."""
     st.header("AI Execution Trace")
@@ -682,12 +768,15 @@ def render_trace(state):
             "Area": str(entry.get("area", "—")),
             "Input": truncate(as_text(entry.get("input", ""))),
             "Output": truncate(as_text(entry.get("output", ""))),
-            "Input tokens": entry.get("input_tokens", "—"),
-            "Output tokens": entry.get("output_tokens", "—"),
-            "Total tokens": entry.get("total_tokens", "—"),
+            "Input tokens": trace_token_value(entry, "input_tokens"),
+            "Output tokens": trace_token_value(entry, "output_tokens"),
+            "Total tokens": trace_token_value(entry, "total_tokens"),
         })
     st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
-    st.caption("Token counts come directly from the provider response; nothing is estimated.")
+    st.caption(
+        "Token counts use provider-reported usage. Missing usage is shown as Not reported; "
+        "nothing is estimated."
+    )
 
     # Full input/output viewer for a single call.
     selectable = [index for index, entry in enumerate(trace) if isinstance(entry, dict)]
