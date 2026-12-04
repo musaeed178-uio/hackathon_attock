@@ -214,6 +214,8 @@ def _post_json(url, api_key, payload, timeout=60.0) -> dict:
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
+            # Some providers (Groq via Cloudflare) reject Python's default User-Agent with 403.
+            "User-Agent": "flood-relief-planner/1.0",
         },
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:

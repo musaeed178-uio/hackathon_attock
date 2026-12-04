@@ -48,66 +48,61 @@ st.set_page_config(page_title="Flood Relief Command Center", layout="wide")
 st.markdown(
     """
     <style>
-    :root { color-scheme: dark; }
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Hanken+Grotesk:wght@400;600&display=swap');
+    :root { color-scheme: dark; --foam:#f4fffc; --mute:#c3dfdf; --silt:#ffd166; --coral:#ff6b57; --reed:#4ee3a1; }
+    html, body, .stApp, [data-testid="stAppViewContainer"] {
+        font-family: "Hanken Grotesk", system-ui, sans-serif;
+        color: var(--foam);
+    }
     .stApp {
-        background: #0b1220;
-        color: #e7edf5;
+        background: radial-gradient(120% 80% at 50% -10%, #13677a, #0a2f3b 45%, #03121a);
+        background-attachment: fixed;
     }
-    [data-testid="stAppViewContainer"] { background: #0b1220; }
-    [data-testid="stHeader"] { background: rgba(11, 18, 32, 0.92); }
-    [data-testid="stSidebar"] {
-        background: #111c2c;
-        border-right: 1px solid #26364a;
-    }
-    .main .block-container {
-        max-width: 1480px;
-        padding-top: 2rem;
-        padding-bottom: 3rem;
-    }
-    h1, h2, h3 { color: #f1f5f9; letter-spacing: -0.02em; }
-    h1 { font-weight: 700; }
-    h2 { margin-top: 1.7rem; }
-    [data-testid="stCaptionContainer"] { color: #9baec2; }
+    [data-testid="stAppViewContainer"] { background: transparent; }
+    [data-testid="stHeader"] { background: rgba(4, 22, 28, 0.8); backdrop-filter: blur(10px); }
+    [data-testid="stSidebar"] { background: #04161c; border-right: 1px solid rgba(255,255,255,.08); }
+    .main .block-container { max-width: 1280px; padding-top: 2rem; padding-bottom: 4rem; }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; color: var(--foam); line-height: 1.1; }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+    h2 { margin-top: 1.8rem; }
+    [data-testid="stCaptionContainer"] { color: var(--mute); }
     [data-testid="stMetric"] {
-        background: #121f30;
-        border: 1px solid #26384e;
-        border-radius: 10px;
+        background: #04202b;
+        border: 1px solid #3f8795;
+        border-bottom: 4px solid #13677a;
+        border-radius: 16px;
         padding: 1rem 1.1rem;
+        box-shadow: 0 12px 30px rgba(0,0,0,.35);
     }
-    [data-testid="stMetricLabel"] { color: #a8bacd; }
-    [data-testid="stMetricValue"] { color: #edf4fb; }
+    [data-testid="stMetricLabel"] { color: var(--mute); }
+    [data-testid="stMetricValue"] { font-family: Fraunces, Georgia, serif; color: var(--foam); }
     [data-testid="stExpander"] details {
-        background: #101b2b;
-        border: 1px solid #26384e;
-        border-radius: 9px;
+        background: linear-gradient(160deg, #134c5a, #0b3441);
+        border: 1px solid #3f8795;
+        border-radius: 16px;
     }
-    [data-testid="stDataFrame"] {
-        border: 1px solid #26384e;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-    [data-testid="stAlert"] { border-radius: 8px; }
+    [data-testid="stDataFrame"] { border: 1px solid #3f8795; border-radius: 14px; overflow: hidden; }
+    [data-testid="stAlert"] { border-radius: 14px; }
     .stButton > button, [data-testid="stDownloadButton"] button {
-        border: 1px solid #344a62;
-        border-radius: 7px;
-        min-height: 2.6rem;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 99px;
+        min-height: 2.8rem;
+        padding: 0 1.6rem;
         font-weight: 600;
+        transition: transform .15s;
     }
-    .stButton > button[kind="primary"] {
-        background: #167d83;
-        border-color: #24949a;
-        color: #f4ffff;
-    }
-    .stButton > button:hover, [data-testid="stDownloadButton"] button:hover {
-        border-color: #4daeb1;
-        color: #f4ffff;
-    }
+    .stButton > button:active { transform: scale(.95); }
+    .stButton > button[kind="primary"] { background: var(--silt); border-color: var(--silt); color: #2a1d05; }
+    .stButton > button:hover, [data-testid="stDownloadButton"] button:hover { border-color: var(--foam); color: var(--foam); }
+    .stButton > button[kind="primary"]:hover { color: #2a1d05; filter: brightness(1.08); }
     input, textarea, [data-baseweb="select"] > div {
-        background-color: #101b2b !important;
-        border-color: #34465b !important;
+        background-color: #04202b !important;
+        border-color: #5aa0ad !important;
+        border-radius: 14px !important;
     }
-    hr { border-color: #26364a; }
-    a { color: #67d3d0 !important; }
+    :focus-visible { outline: 3px solid var(--foam) !important; outline-offset: 2px; }
+    hr { border-color: rgba(255,255,255,.12); }
+    a { color: var(--silt) !important; }
     @media (max-width: 700px) {
         .main .block-container { padding: 1.2rem 1rem 2rem; }
     }
